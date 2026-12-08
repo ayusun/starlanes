@@ -11,8 +11,10 @@ public class PlanetBackdrop : MonoBehaviour
 
     private SpriteRenderer planetRenderer;
     private bool isZoomedIn = false;
-    private float baseScale = 24f;
-    private Vector3 baseOffset = new Vector3(36f, 44f, 560f);
+    private float startScale = 24f;
+    private float endScale = 58f;
+    private float startDistance = 430f;
+    private float endDistance = 210f;
 
     public static PlanetBackdrop EnsureExists()
     {
@@ -70,16 +72,20 @@ public class PlanetBackdrop : MonoBehaviour
 
         if (isZoomedIn)
         {
-            // Even levels (2, 4, 6, 8, 10): Dramatic zoomed-in planetary horizon
-            baseScale = 72f;
-            baseOffset = new Vector3(14f, 18f, 555f);
+            // Even levels continue the journey with a closer, larger orbital view.
+            startScale = 45f;
+            endScale = 90f;
+            startDistance = 340f;
+            endDistance = 145f;
             planetRenderer.color = new Color(1f, 1f, 1f, 0.96f);
         }
         else
         {
-            // Odd levels (1, 3, 5, 7, 9): Normal full-globe view in space backdrop
-            baseScale = 24f;
-            baseOffset = new Vector3(38f, 46f, 560f);
+            // Odd levels begin farther out and grow toward the destination.
+            startScale = 24f;
+            endScale = 58f;
+            startDistance = 430f;
+            endDistance = 210f;
             planetRenderer.color = new Color(1f, 1f, 1f, 0.95f);
         }
 
@@ -108,30 +114,29 @@ public class PlanetBackdrop : MonoBehaviour
 
         if (cam.farClipPlane < 700f) cam.farClipPlane = 700f;
 
-        float parallaxX = 0f;
-        float approachFactor = 1f;
+        float shipParallax = 0f;
+        float progress = 0f;
         if (ShipController.Instance != null)
         {
-            parallaxX = -ShipController.Instance.transform.position.x * 1.6f;
+            shipParallax = -ShipController.Instance.transform.position.x * 0.35f;
         }
         if (GameManager.Instance != null)
         {
-            // Subtle approach zoom as the ship nears the end of the 520m track
-            float prog = Mathf.Clamp01(GameManager.Instance.progressPercent / 100f);
-            approachFactor = 1f + prog * 0.12f;
+            progress = Mathf.Clamp01(GameManager.Instance.progressPercent / 100f);
         }
 
-        Vector3 camPos = cam.transform.position;
-        transform.position = new Vector3(
-            camPos.x + baseOffset.x + parallaxX,
-            camPos.y + baseOffset.y,
-            camPos.z + baseOffset.z
-        );
+        // Keep the planet framed above the road while moving it perceptibly closer
+        // and enlarging it throughout the level.
+        float distance = Mathf.Lerp(startDistance, endDistance, progress);
+        float scale = Mathf.Lerp(startScale, endScale, progress);
+        transform.position = cam.transform.position
+            + cam.transform.forward * distance
+            + cam.transform.right * (distance * 0.08f + shipParallax)
+            + cam.transform.up * (distance * 0.13f);
 
         // Billboard gently toward camera orientation
         transform.rotation = cam.transform.rotation;
 
-        float finalScale = baseScale * approachFactor;
-        transform.localScale = new Vector3(finalScale, finalScale, 1f);
+        transform.localScale = new Vector3(scale, scale, 1f);
     }
 }

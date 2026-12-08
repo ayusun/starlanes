@@ -355,10 +355,17 @@ public class UIManager : MonoBehaviour
         string pColor = GetPlanetBadgeColor(info.planetName);
 
         // Top mini-header: Planet + Level name + Levels button
-        Rect lvlLabelRect = new Rect(hudX + 15f, hudY + 6f, hudW - 140f, 22f);
+        Rect lvlLabelRect = new Rect(hudX + 15f, hudY + 6f, hudW - 245f, 22f);
         GUI.Label(lvlLabelRect,
             $"<color={pColor}><b>{info.planetName.ToUpper()}</b></color>  •  <color=#00e5ff>LEVEL {lvlNum}/{totalLvls}:</color> <b>{info.levelName.ToUpper()}</b> <color=#8fb3d9>(520m)</color>",
             normalStyle);
+
+        Rect soundBtnRect = new Rect(hudX + hudW - 225f, hudY + 5f, 102f, 24f);
+        if (ProceduralAudio.Instance != null && GUI.Button(soundBtnRect,
+            ProceduralAudio.Instance.IsMuted ? "SOUND OFF [M]" : "SOUND ON [M]", smallButtonStyle))
+        {
+            ProceduralAudio.Instance.ToggleMute();
+        }
 
         Rect lvlBtnRect = new Rect(hudX + hudW - 115f, hudY + 5f, 102f, 24f);
         if (GUI.Button(lvlBtnRect, "LEVELS [L]", smallButtonStyle))
@@ -417,7 +424,7 @@ public class UIManager : MonoBehaviour
             fontSize = 13
         };
         GUI.Label(new Rect(barX, barY, barW, barH),
-            "<b>[A/D]</b> Steer   |   <b>[W/S]</b> Throttle/Brake   |   <b>[SPACE]</b> Jump   |   <b>[R]</b> Restart   |   <b>[L]</b> Levels",
+            "<b>[A/D]</b> Steer   |   <b>[W/S]</b> Throttle/Brake   |   <b>[SPACE]</b> Jump   |   <b>[R]</b> Restart   |   <b>[L]</b> Levels   |   <b>[M]</b> Sound",
             tipStyle);
     }
 

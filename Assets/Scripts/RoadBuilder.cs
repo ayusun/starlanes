@@ -485,8 +485,11 @@ public class RoadBuilder : MonoBehaviour
         else if (row <= 135) { /* Gap */ }
         else if (row < 168)
         {
-            SpawnLaneRange(-2, 2, row, zPos, TileType.Hazard);
-            SpawnTile(((row / 4) % 3) - 1, row, zPos, TileType.Boost);
+            int boostLane = ((row / 4) % 3) - 1;
+            for (int lane = -2; lane <= 2; lane++)
+            {
+                SpawnTile(lane, row, zPos, lane == boostLane ? TileType.Boost : TileType.Hazard);
+            }
         }
         else if (row <= 171) { /* Storm leap */ }
         else if (row < 188)
@@ -763,8 +766,9 @@ public class RoadBuilder : MonoBehaviour
     {
         if (row < 34)
         {
-            SpawnLaneRange(-1, 1, row, zPos, TileType.Dark);
-            if (row >= 24) SpawnTile(0, row, zPos, TileType.Boost);
+            SpawnTile(-1, row, zPos, TileType.Dark);
+            SpawnTile(0, row, zPos, row >= 24 ? TileType.Boost : TileType.Dark);
+            SpawnTile(1, row, zPos, TileType.Dark);
             if (row == 18) SpawnObstacle(0, zPos);
         }
         else if (row <= 37) { /* Storm eye gap */ }
